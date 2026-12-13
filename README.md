@@ -1,5 +1,20 @@
 # Kilo Auto Context Manager
 
+> ## 📢 Kilo Auto Context Manager v0.2.0 RC2 — Public Preview Now Available
+>
+> **[View the pre-release](https://github.com/RidasLT/Kilo-Auto-Context-Manager/releases/tag/v0.2.0-rc.2)** · **[Download the installation ZIP](https://github.com/RidasLT/Kilo-Auto-Context-Manager/releases/download/v0.2.0-rc.2/Kilo-Auto-Context-Manager-v0.2.0-rc.2.zip)**
+>
+> - **RC2 is experimental.** It is not a stable release.
+> - InferSSD is not required.
+> - The plugin is designed for local and cloud-hosted models through Kilo Code.
+> - Provider-specific compatibility remains unverified unless documented.
+> - 72 automated tests passed (against a mocked host).
+> - Native context diagnostics have been verified (Kilo Code 7.8.40, one local model).
+> - Native automatic compaction and recovery remain **unverified**.
+> - The plugin does not fix upstream Kilo compaction bugs.
+>
+> Installation steps for RC2 are in the `INSTALL.md` inside the ZIP. The rest of this page, and the code on the `main` branch, describe **v0.1.0**.
+
 Experimental project-local JavaScript plugin for Kilo Code. It adds task recovery guidance to Kilo's native compaction and records a small set of diagnostics.
 
 Long coding sessions accumulate tool results, decisions, and partial work. When Kilo summarizes the conversation to free context, the next turn can lose track of the authorized objective, completed stages, or the next step. This plugin appends a fixed reminder to Kilo's compaction context asking the summary to retain those details, along with actual test results, blockers, permission boundaries, and STOP. For an explicitly authorized active multi-stage task, the reminder asks the agent to consult `PROJECT_RULES.md`, `OVERNIGHT_TASKS.md`, and `OVERNIGHT_PROGRESS.md` if they exist. The host and model handle the summary and any subsequent actions.

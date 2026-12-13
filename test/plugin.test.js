@@ -1,26 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import plugin from "../kilo-auto-context-manager.js";
+import { assistant, fixture as setup, plugin, session, SID } from "./kilo-fixtures.mjs";
 
-async function fixture() {
-  const logs = [];
-  const hooks = await plugin.server({
-    client: { app: { log: async ({ body }) => logs.push(body) } }
-  });
-  const event = (type, properties) => hooks.event({ event: { type, properties } });
-  return { logs, hooks, event };
-}
+const fixture = () => setup(undefined, { keepLoad: true });
 
 function response(sessionID, overrides = {}) {
-  return {
-    info: {
-      sessionID,
-      role: "assistant",
-      time: { completed: 1 },
-      tokens: { input: 15, output: 4, reasoning: 0, cache: { read: 2, write: 1 } },
-      ...overrides
-    }
-  };
+  return assistant({ input: 15, output: 4, reasoning: 0, cache: { read: 2, write: 1 } }, { sessionID, ...overrides });
 }
 
 test("initializes the documented server plugin and logs its version", async () => {
@@ -30,14 +15,14 @@ test("initializes the documented server plugin and logs its version", async () =
     service: plugin.id,
     level: "info",
     message: "plugin.loaded",
-    extra: { version: "0.1.0" }
+    extra: { version: "0.2.0" }
   }]);
 });
 
 test("appends recovery instructions without overriding other compaction context", async () => {
-  const { hooks, logs } = await fixture();
+  const { start, logs } = await fixture();
   const output = { context: ["existing context"], prompt: "host prompt" };
-  await hooks["experimental.session.compacting"]({ sessionID: "session_a" }, output);
+  await start(SID, output);
   assert.equal(output.prompt, "host prompt");
   assert.equal(output.context.length, 2);
   assert.equal(output.context[0], "existing context");
@@ -45,79 +30,79 @@ test("appends recovery instructions without overriding other compaction context"
     assert.ok(output.context[1].includes(term));
   }
   assert.deepEqual(logs.at(-1).extra, {
-    version: "0.1.0", sessionID: "session_a", cycle: 1, previousResponseUsage: null
+    version: "0.2.0", sessionID: SID, cycle: 1, previousResponseUsage: null
   });
 });
 
 test("observes native auto-continue without changing the hook output", async () => {
   const { hooks, logs } = await fixture();
   const output = Object.freeze({ enabled: false });
-  await hooks["experimental.compaction.autocontinue"]({ sessionID: "session_a", overflow: true }, output);
+  await hooks["experimental.compaction.autocontinue"]({ sessionID: SID, overflow: true }, output);
   assert.deepEqual(logs.at(-1), {
     service: plugin.id,
     level: "info",
     message: "compaction.autocontinue.observed",
-    extra: { version: "0.1.0", sessionID: "session_a", enabledAtHook: false, overflow: true }
+    extra: { version: "0.2.0", sessionID: SID, enabledAtHook: false, overflow: true }
   });
 });
 
 test("deduplicates markers and excludes marker IDs and private payload fields from logs", async () => {
   const { event, logs } = await fixture();
-  const part = { type: "compaction", sessionID: "session_a", id: "part_a", auto: false, text: "synthetic payload" };
+  const part = { type: "compaction", sessionID: SID, id: "prt_a", auto: false, text: "synthetic payload" };
   await event("message.part.updated", { part });
   await event("message.part.updated", { part });
   assert.equal(logs.length, 2);
   assert.equal(logs[1].message, "compaction.request.observed");
-  assert.deepEqual(logs[1].extra, { version: "0.1.0", sessionID: "session_a", auto: false });
+  assert.deepEqual(logs[1].extra, { version: "0.2.0", sessionID: SID, auto: false });
 });
 
 test("tracks previous and first post-compaction eligible usage per session", async () => {
-  const { hooks, event, logs } = await fixture();
-  await event("message.updated", response("session_a"));
-  await hooks["experimental.session.compacting"]({ sessionID: "session_a" }, { context: [] });
+  const { start, event, logs, of } = await fixture();
+  await event("message.updated", response(SID));
+  await start();
   assert.deepEqual(logs.at(-1).extra.previousResponseUsage, {
     input: 15, output: 4, reasoning: 0, cacheRead: 2, cacheWrite: 1
   });
-  await event("session.compacted", { sessionID: "session_a" });
+  await event("session.compacted", { sessionID: SID });
   assert.equal(logs.at(-1).message, "compaction.completed.event");
   assert.equal(logs.at(-1).extra.cycle, 1);
   assert.equal(typeof logs.at(-1).extra.elapsedMs, "number");
-  await event("message.updated", response("session_b"));
+  await event("message.updated", response(session(2)));
   for (const override of [
     { summary: true }, { agent: "compaction" }, { error: {} }, { time: {} }, { role: "user" },
     { tokens: { input: -1, output: Infinity } }
   ]) {
-    await event("message.updated", response("session_a", override));
+    await event("message.updated", response(SID, override));
   }
-  assert.equal(logs.length, 3);
-  await event("message.updated", response("session_a", { tokens: { input: 9, output: "invalid", cache: { read: 0 } } }));
+  assert.equal(of("compaction.next.response.usage").length, 0);
+  await event("message.updated", response(SID, { tokens: { input: 9, output: "invalid", cache: { read: 0 } } }));
   assert.equal(logs.at(-1).message, "compaction.next.response.usage");
   assert.deepEqual(logs.at(-1).extra.responseUsage, {
     input: 9, output: null, reasoning: null, cacheRead: 0, cacheWrite: null
   });
-  await event("message.updated", response("session_a"));
-  assert.equal(logs.length, 4);
+  await event("message.updated", response(SID));
+  assert.equal(of("compaction.next.response.usage").length, 1);
 });
 
 test("warns during pending cycles and resets session state on deletion", async () => {
-  const { hooks, event, logs } = await fixture();
-  const session = { sessionID: "session_a" };
+  const { start, event, logs } = await fixture();
+  const session = { sessionID: SID };
   await event("session.error", session);
-  await hooks["experimental.session.compacting"](session, { context: [] });
-  await event("session.idle", session);
+  await start();
   await event("session.error", { ...session, error: { message: "synthetic detail" } });
+  await event("session.idle", session);
   assert.deepEqual(logs.slice(2).map(({ level, message }) => [level, message]), [
-    ["warn", "compaction.idle.without.observed.completion"],
-    ["warn", "compaction.related.session.error"]
+    ["warn", "compaction.related.session.error"],
+    ["warn", "compaction.idle.without.observed.completion"]
   ]);
-  assert.deepEqual(logs.at(-1).extra, {
-    version: "0.1.0", sessionID: "session_a", cycle: 1, pending: true
+  assert.deepEqual(logs.at(-2).extra, {
+    version: "0.2.0", sessionID: SID, cycle: 1, pending: true
   });
   await event("session.deleted", session);
   await event("session.idle", session);
   assert.equal(logs.length, 4);
-  await hooks["experimental.session.compacting"](session, { context: [] });
-  assert.equal(logs.at(-1).extra.cycle, 1);
+  await start();
+  assert.equal(logs.length, 4);
 });
 
 test("ignores malformed session IDs while tolerating missing context and failed logging", async () => {
@@ -126,17 +111,17 @@ test("ignores malformed session IDs while tolerating missing context and failed 
     client: { app: { log: async () => { attempts++; throw new Error("mock logger unavailable"); } } }
   });
   await hooks.event({ event: { type: "session.compacted", properties: { sessionID: "invalid id" } } });
-  await hooks["experimental.session.compacting"]({ sessionID: "session_a" }, {});
+  await hooks["experimental.session.compacting"]({ sessionID: SID }, {});
   assert.equal(attempts, 2);
 });
 
 test("bounds in-memory session state", async () => {
-  const { hooks, logs } = await fixture();
+  const { start, logs } = await fixture();
   for (let index = 0; index <= 128; index++) {
-    await hooks["experimental.session.compacting"]({ sessionID: `session_${index}` }, { context: [] });
+    await start(session(index));
   }
-  await hooks["experimental.session.compacting"]({ sessionID: "session_128" }, { context: [] });
+  await start(session(128));
   assert.equal(logs.at(-1).extra.cycle, 2);
-  await hooks["experimental.session.compacting"]({ sessionID: "session_0" }, { context: [] });
+  await start(session(0));
   assert.equal(logs.at(-1).extra.cycle, 1);
 });

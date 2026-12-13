@@ -1,6 +1,6 @@
 {
   "name": "kilo-auto-context-manager",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Project-local context compaction diagnostics and task recovery guidance for Kilo Code.",
   "private": true,
   "type": "module",
@@ -9,7 +9,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test",
-    "check": "node --check kilo-auto-context-manager.js && node --check test/plugin.test.js"
+    "test": "node --test test/plugin.test.js test/rc1.test.js test/rc2.test.js",
+    "check": "node --check kilo-auto-context-manager.js && node --check test/kilo-fixtures.mjs && node --check test/plugin.test.js && node --check test/rc1.test.js && node --check test/rc2.test.js"
   }
 }

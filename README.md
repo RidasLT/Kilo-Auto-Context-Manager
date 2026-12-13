@@ -1,19 +1,31 @@
 # Kilo Auto Context Manager
 
-> ## 📢 Kilo Auto Context Manager v0.2.0 RC2 — Public Preview Now Available
->
-> **[View the pre-release](https://github.com/RidasLT/Kilo-Auto-Context-Manager/releases/tag/v0.2.0-rc.2)** · **[Download the installation ZIP](https://github.com/RidasLT/Kilo-Auto-Context-Manager/releases/download/v0.2.0-rc.2/Kilo-Auto-Context-Manager-v0.2.0-rc.2.zip)**
->
-> - **RC2 is experimental.** It is not a stable release.
-> - InferSSD is not required.
-> - The plugin is designed for local and cloud-hosted models through Kilo Code.
-> - Provider-specific compatibility remains unverified unless documented.
-> - 72 automated tests passed (against a mocked host).
-> - Native context diagnostics have been verified (Kilo Code 7.8.40, one local model).
-> - Native automatic compaction and recovery remain **unverified**.
-> - The plugin does not fix upstream Kilo compaction bugs.
->
-> Installation steps for RC2 are in the `INSTALL.md` inside the ZIP. The rest of this page, and the code on the `main` branch, describe **v0.1.0**.
+<div align="center">
+
+## 🚀 Newest version: v0.2.0 RC2 — Public Preview
+
+<a href="https://github.com/RidasLT/Kilo-Auto-Context-Manager/releases/download/v0.2.0-rc.2/Kilo-Auto-Context-Manager-v0.2.0-rc.2.zip"><img src="https://img.shields.io/badge/%E2%AC%87_Download_ZIP-v0.2.0_RC2-2ea44f?style=for-the-badge" alt="Download ZIP (v0.2.0 RC2)" height="44"></a>
+
+<a href="https://github.com/RidasLT/Kilo-Auto-Context-Manager/releases/tag/v0.2.0-rc.2"><img src="https://img.shields.io/badge/Latest_version-v0.2.0_RC2-orange?style=for-the-badge" alt="Latest version: v0.2.0 RC2"></a>
+<a href="https://github.com/RidasLT/Kilo-Auto-Context-Manager/blob/v0.2.0-rc.2/INSTALL.md"><img src="https://img.shields.io/badge/Installation-Guide-0969da?style=for-the-badge" alt="Installation Guide"></a>
+<a href="https://github.com/RidasLT/Kilo-Auto-Context-Manager/releases/tag/v0.2.0-rc.2"><img src="https://img.shields.io/badge/Release-Notes-8250df?style=for-the-badge" alt="Release Notes"></a>
+
+**RC2 is an experimental public preview, not a stable release. InferSSD is not required.**
+
+Previous version: [v0.1.0 release](https://github.com/RidasLT/Kilo-Auto-Context-Manager/releases/tag/v0.1.0) · [v0.1.0 ZIP](https://github.com/RidasLT/Kilo-Auto-Context-Manager/releases/download/v0.1.0/Kilo-Auto-Context-Manager-v0.1.0.zip)
+
+</div>
+
+- The plugin is designed for local and cloud-hosted models through Kilo Code.
+- Provider-specific compatibility remains unverified unless documented.
+- 72 automated tests passed (against a mocked host).
+- Native context diagnostics have been verified (Kilo Code 7.8.40, one local model).
+- Native automatic compaction and recovery remain **unverified**.
+- The plugin does not fix upstream Kilo compaction bugs.
+
+---
+
+> The sections below, and the code on the `main` branch, describe the previous version, **v0.1.0**.
 
 Experimental project-local JavaScript plugin for Kilo Code. It adds task recovery guidance to Kilo's native compaction and records a small set of diagnostics.
 

@@ -4,7 +4,7 @@
 
 ## 🚀 Newest version: v0.2.0 RC2 — Public Preview
 
-<a href="https://github.com/RidasLT/Kilo-Auto-Context-Manager/releases/download/v0.2.0-rc.2/Kilo-Auto-Context-Manager-v0.2.0-rc.2.zip"><img src="https://img.shields.io/badge/%E2%AC%87_Download_ZIP-v0.2.0_RC2-2ea44f?style=for-the-badge" alt="Download ZIP (v0.2.0 RC2)" height="44"></a>
+<a href="https://github.com/RidasLT/Kilo-Auto-Context-Manager/releases/download/v0.2.0-rc.2/Kilo-Auto-Context-Manager-v0.2.0-rc.2.zip"><img src="https://img.shields.io/badge/DOWNLOAD_ZIP-v0.2.0_RC2-2ea44f?style=for-the-badge" alt="Download ZIP (v0.2.0 RC2)" width="380"></a>
 
 <a href="https://github.com/RidasLT/Kilo-Auto-Context-Manager/releases/tag/v0.2.0-rc.2"><img src="https://img.shields.io/badge/Latest_version-v0.2.0_RC2-orange?style=for-the-badge" alt="Latest version: v0.2.0 RC2"></a>
 <a href="https://github.com/RidasLT/Kilo-Auto-Context-Manager/blob/v0.2.0-rc.2/INSTALL.md"><img src="https://img.shields.io/badge/Installation-Guide-0969da?style=for-the-badge" alt="Installation Guide"></a>
